@@ -1,0 +1,41 @@
+# Jellyfin for UGREEN NAS (UGOS Pro), Intel Quick Sync + transcoding in RAM.
+# Paste into Portainer (Stacks -> Add stack) or the UGOS Docker app (Project -> Create).
+# Adapt the lines marked "ADAPT". See README.md for the why of each setting.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    # Runs directly as your UGOS user (the official image has no PUID/PGID variables).
+    user: "1000:10"                       # ADAPT: uid:gid of your UGOS user (`id` over SSH), usually 1000:10
+    # Access to the Intel GPU: the groups that own /dev/dri on the NAS.
+    # Check them over SSH with `ls -ln /dev/dri` (on UGOS: 44 = video, 105 = render).
+    group_add:
+      - "44"                             # ADAPT if different: group of /dev/dri/card0
+      - "105"                            # ADAPT if different: group of /dev/dri/renderD128
+    # Host network: DLNA and client auto-discovery work, web UI on port 8096.
+    network_mode: host
+    environment:
+      TZ: Europe/Paris                   # ADAPT: your time zone
+    volumes:
+      - /volume1/docker/jellyfin/config:/config   # ADAPT: database and settings (create the folders first)
+      - /volume1/docker/jellyfin/cache:/cache     # image cache (rebuildable)
+      # Optional: keep the (big) metadata out of the config folder, then set
+      # Dashboard -> General -> Metadata path = /metadata
+      # - /volume1/Media/jellyfin-metadata:/metadata
+      - /volume1/Media/Movies:/media/movies       # ADAPT: one line per library folder
+      - /volume1/Media/TV:/media/tv
+      - /volume1/Media/Music:/media/music
+    # Transcoding in RAM: temporary video segments never touch the SSD cache or the hard drives.
+    # size = upper limit (RAM is only used while transcoding). 2g for 8 GB of RAM, 3-4g for 16 GB or more.
+    # mode=1777 is REQUIRED: without it /transcode belongs to root, Jellyfin (user 1000) cannot write to it
+    # and every playback that needs transcoding fails (the container may even stop).
+    # In Jellyfin: Dashboard -> Playback -> Transcoding -> Transcode path = /transcode
+    tmpfs:
+      - /transcode:size=2g,mode=1777
+    devices:
+      - /dev/dri:/dev/dri                # Intel Quick Sync / VA-API
+    # Optional: if you use Watchtower, keep Jellyfin out of automatic updates (update it by hand after
+    # reading the release notes: a major version can migrate the database).
+    # labels:
+    #   - com.centurylinklabs.watchtower.enable=false
+    restart: unless-stopped
