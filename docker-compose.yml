@@ -26,7 +26,7 @@ services:
       - /volume1/Media/TV:/media/tv
       - /volume1/Media/Music:/media/music
     # Transcoding in RAM: temporary video segments never touch the SSD cache or the hard drives.
-    # size = upper limit (RAM is only used while transcoding). 2g for 8 GB of RAM, 3-4g for 16 GB or more.
+    # size = upper limit (RAM is only used while transcoding). 2g for 8 GB of RAM, 3g max for 16 GB or more.
     # mode=1777 is REQUIRED: without it /transcode belongs to root, Jellyfin (user 1000) cannot write to it
     # and every playback that needs transcoding fails (the container may even stop).
     # In Jellyfin: Dashboard -> Playback -> Transcoding -> Transcode path = /transcode

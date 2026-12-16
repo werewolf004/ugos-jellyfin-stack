@@ -48,7 +48,7 @@ cache, donc sur le volume du NAS :
 Un `tmpfs` est un dossier en RAM : plus rapide, sans usure, sans activité disque, et vidé à chaque redémarrage.
 
 - **`size`** est une limite, pas une réservation : la RAM n'est utilisée que pendant un transcodage. Si le
-  dossier est plein, la lecture s'arrête, donc gardez de la marge : **2g avec 8 Go de RAM**, **3g à 4g avec
+  dossier est plein, la lecture s'arrête, donc gardez de la marge : **2g avec 8 Go de RAM**, **3g maximum avec
   16 Go ou plus**. Si Plex et Jellyfin tournent tous les deux avec 8 Go, gardez 2g chacun.
 - **`mode=1777` est indispensable.** Docker crée le tmpfs en propriété de `root` avec les droits 755.
   Jellyfin tourne avec votre utilisateur (`user: 1000:10`) : il ne peut pas y écrire, toute lecture qui
